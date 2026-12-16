@@ -1,0 +1,2858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ohasis by OH Hotels Self Check-in</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Ohasis Check-in">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+
+<script>
+var CONFIG = {
+  LOCATION: "Ohasis by OH Hotels",
+  INBOX: "ohasis@ohhostels.com",
+  WEBSITE: "https://www.oh-hotels.com/ohasis.html",
+  ENDPOINT_URL: "https://script.google.com/macros/s/AKfycbyRDGoB1RGqlMA2n-sQPKznTT7TacrNcpzxd6A5jhwzKdysKLtWuM_B6Kq9s7x1JisH6A/exec",
+  TOKEN: "g3_IKVC3oMid3dhBIsPMKj8DF0RwqRx9hD2jK_ivu1k",
+  DEFAULT_LANG: "en",
+  IDLE_MS: 120000,
+  THANKS_RESET_MS: 20000,
+  PASSPORT_MAX_SIDE: 1600,
+  PASSPORT_TARGET_KB: 300,
+  SELFIE_MAX_SIDE: 800,
+  SELFIE_TARGET_KB: 100
+};
+</script>
+
+<style>
+:root {
+  --ink: #111111;
+  --paper: #fafaf9;
+  --lime: #c8ff00;
+  --yellow: #ffd000;
+  --coral: #ff4d6d;
+  --cyan: #00d4ff;
+  --muted: #4a4a52;
+  --line: rgba(17,17,17,0.12);
+  --white: #ffffff;
+  --radius: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input, select, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Outfit", "Sarabun", "Noto Sans Thai", "Thonburi", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+h1, h2, h3, h4, .brand-font {
+  font-family: "Bricolage Grotesque", "Outfit", "Sarabun", "Noto Sans Thai", "PingFang SC", sans-serif;
+  font-weight: 800;
+}
+
+/* Base Layout */
+#app-root {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+
+/* Header */
+.app-header {
+  height: 72px;
+  background-color: var(--ink);
+  color: var(--white);
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+.app-header .logo-img {
+  height: 38px;
+  width: auto;
+  display: block;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.app-header .location-tag {
+  font-size: 15px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 6px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.reset-link {
+  margin-left: 12px;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: #a1a1aa;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 999px;
+  text-decoration: underline;
+}
+
+/* Ticker Bar Decorative Accent */
+.ticker-strip {
+  height: 6px;
+  background: linear-gradient(90deg, var(--lime) 0%, var(--cyan) 50%, var(--yellow) 100%);
+  flex-shrink: 0;
+}
+
+/* Progress Indicator */
+.progress-bar-container {
+  padding: 16px 24px 8px 24px;
+  background: var(--paper);
+  display: none;
+  flex-shrink: 0;
+}
+
+.progress-steps {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.progress-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--line);
+  margin-top: -2px;
+  z-index: 1;
+}
+
+.progress-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 4px;
+  background: var(--ink);
+  margin-top: -2px;
+  z-index: 2;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+.step-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--line);
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  z-index: 3;
+  position: relative;
+  color: var(--muted);
+}
+
+.step-dot.active {
+  border-color: var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.step-dot.completed {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* Screen Viewport */
+.main-viewport {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 24px 30px 24px;
+  position: relative;
+}
+
+.screen {
+  display: none;
+  max-width: 768px;
+  margin: 0 auto;
+  min-height: 100%;
+}
+
+.screen.active {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+/* Card Container */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: 0 18px 50px rgba(17,17,17,0.08);
+  margin-bottom: 24px;
+}
+
+/* Typography Helpers */
+.title-large {
+  font-size: 36px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+
+.subtitle {
+  font-size: 20px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* Form Styling */
+.form-grid {
+  display: block;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-control {
+  width: 100%;
+  height: 60px;
+  padding: 0 18px;
+  font-size: 20px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #f4f4f5;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.form-control:focus {
+  background: var(--white);
+  border-color: var(--ink);
+}
+
+.form-control.error {
+  border-color: var(--coral);
+  background: #fff0f3;
+}
+
+.error-text {
+  color: var(--coral);
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 6px;
+  display: none;
+}
+
+.phone-group {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+}
+
+.phone-group select {
+  width: 40%;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.phone-group input {
+  width: 60%;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+}
+
+.stepper-control {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.stepper-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 28px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.stepper-btn:active {
+  background: var(--muted);
+}
+
+.stepper-value {
+  width: 80px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 12px;
+}
+
+/* Segmented buttons (ID type selector) */
+.radio-tile-group, .seg-group {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+}
+
+.radio-tile, .seg-btn {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  margin-right: 12px;
+  height: 64px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  background: var(--white);
+  transition: all 0.2s ease;
+}
+
+.radio-tile:last-child, .seg-btn:last-child {
+  margin-right: 0;
+}
+
+.radio-tile.selected, .seg-btn.selected {
+  border-color: var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Custom Checkbox Tile */
+.checkbox-tile {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+  margin-top: 16px;
+  background: #f9f9fb;
+}
+
+.checkbox-tile.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.checkbox-tile input[type="checkbox"] {
+  width: 32px;
+  height: 32px;
+  margin-right: 16px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.checkbox-label {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Buttons */
+.btn-row {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.btn {
+  min-height: 60px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--lime);
+  color: var(--ink);
+  border-color: var(--lime);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-row .btn-secondary {
+  margin-right: 16px;
+}
+
+.btn-row .btn-primary, .btn-row .btn-flex {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Language Selection Grid */
+.lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 16px;
+  margin-bottom: 30px;
+}
+
+.lang-btn {
+  height: 80px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lang-btn.selected {
+  border-color: var(--ink);
+  background: var(--lime);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* Camera Viewport */
+.camera-box {
+  width: 100%;
+  height: 380px;
+  background: #000;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.camera-box video, .camera-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-box video.mirrored {
+  transform: scaleX(-1);
+  -webkit-transform: scaleX(-1);
+}
+
+.camera-overlay-msg {
+  color: var(--white);
+  text-align: center;
+  padding: 20px;
+  font-weight: 600;
+}
+
+/* Rules Pane */
+.rules-pane {
+  height: 48vh;
+  min-height: 260px;
+  max-height: 440px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  background: #fafafa;
+  margin-bottom: 12px;
+}
+
+.rule-item {
+  margin-bottom: 16px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+}
+
+.rule-num {
+  font-weight: 800;
+  margin-right: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.scroll-hint {
+  font-size: 15px;
+  color: var(--coral);
+  font-weight: 700;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* Canvas Signature Area */
+.signature-container {
+  width: 100%;
+  height: 260px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  position: relative;
+  margin-bottom: 16px;
+  touch-action: none;
+}
+
+.signature-canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  display: block;
+}
+
+.signature-line {
+  position: absolute;
+  bottom: 40px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  border-bottom: 2px dashed #d1d1d6;
+  pointer-events: none;
+}
+
+/* Submitting / Status Screen */
+.status-card {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.spinner {
+  width: 64px;
+  height: 64px;
+  border: 6px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  -webkit-animation: spin 1s linear infinite;
+  margin: 0 auto 24px auto;
+}
+
+@-webkit-keyframes spin {
+  0% { -webkit-transform: rotate(0deg); }
+  100% { -webkit-transform: rotate(360deg); }
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.success-badge {
+  width: 90px;
+  height: 90px;
+  background: var(--lime);
+  border-radius: 50%;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  font-size: 48px;
+  margin: 0 auto 24px auto;
+}
+
+.countdown-box {
+  margin-top: 24px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Inactivity Toast Banner */
+#inactivity-toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  -webkit-transform: translateX(-50%);
+  background: var(--coral);
+  color: var(--white);
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  display: none;
+  z-index: 9999;
+}
+
+/* Global Footer */
+.app-footer {
+  text-align: center;
+  padding: 12px 0 20px 0;
+  font-size: 14px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.app-footer a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Header right side: location label + Start over link */
+.header-right {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+/* Responsive header: the logo is 2000x202, so at 38px tall it is ~376px wide.
+   Scale it down with media queries (no clamp/min/max: Safari 12) and hide the
+   location label on narrow screens so nothing is cut off. Sized so the logo
+   still fits next to the "Start over" link (shown during check-in). */
+@media (max-width: 767px) {
+  .app-header .location-tag { display: none; }
+}
+@media (max-width: 600px) {
+  .app-header { padding: 0 16px; }
+  .app-header .logo-img { height: 28px; }
+}
+@media (max-width: 413px) {
+  .app-header .logo-img { height: 24px; }
+  .reset-link { padding-left: 6px; padding-right: 6px; margin-left: 6px; }
+}
+@media (max-width: 359px) {
+  .app-header { padding: 0 12px; }
+  .app-header .logo-img { height: 20px; }
+}
+
+/* Landscape Tweaks */
+@media (orientation: landscape) {
+  .app-header { height: 60px; }
+  .main-viewport { padding-top: 12px; }
+  .card { padding: 24px; margin-bottom: 16px; }
+  .camera-box { height: 260px; }
+  .rules-pane { height: 38vh; }
+  .signature-container { height: 200px; }
+  .form-grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 16px;
+  }
+}
+
+/* Arabic (RTL): text reads right-to-left while the layout stays as designed */
+html[dir="rtl"] #app-root,
+html[dir="rtl"] #inactivity-toast {
+  direction: ltr;
+}
+html[dir="rtl"] [data-i18n],
+html[dir="rtl"] label,
+html[dir="rtl"] .rule-item,
+html[dir="rtl"] .lang-btn[data-lang="ar"] {
+  direction: rtl;
+}
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea {
+  direction: ltr;
+  text-align: left;
+}
+html[dir="rtl"] .rule-num {
+  margin-right: 0;
+  margin-left: 12px;
+}
+
+/* Screen 9: Stay Connected Final Screen */
+#screen-9 .status-card.connect-card {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+#screen-9 .connect-badge {
+  width: 64px;
+  height: 64px;
+  font-size: 34px;
+  margin: 0 auto 8px auto;
+}
+
+#screen-9 .connect-title-main {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+#screen-9 .connect-sub-main {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+#screen-9 .connect-section {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+#screen-9 .connect-heading {
+  margin: 0 0 4px 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+#screen-9 .connect-lead {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+#screen-9 .connect-grid {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-box-align: start;
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+  text-align: center;
+}
+
+#screen-9 .connect-col {
+  display: inline-block;
+  vertical-align: top;
+  margin: 0 14px;
+  width: 220px;
+  text-align: center;
+}
+
+#screen-9 .connect-qr-link {
+  display: inline-block;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+#screen-9 .connect-qr-img {
+  display: block;
+  width: 150px;
+  height: 150px;
+  border: 0;
+}
+
+#screen-9 .connect-platform {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+#screen-9 .connect-handle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+#screen-9 .connect-caption {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+#screen-9 .connect-actions {
+  margin-top: 14px;
+}
+
+#screen-9 .connect-done-btn {
+  min-width: 160px;
+  padding: 10px 24px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#screen-9 .connect-countdown {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+@media (orientation: landscape) {
+  #screen-9 .connect-qr-img { width: 160px; height: 160px; }
+  #screen-9 .connect-badge { width: 52px; height: 52px; font-size: 28px; margin-bottom: 6px; }
+  #screen-9 .connect-section { padding-top: 8px; }
+  #screen-9 .connect-actions { margin-top: 10px; }
+}
+@media (orientation: portrait) {
+  #screen-9 .connect-qr-img { width: 190px; height: 190px; }
+}
+</style>
+
+<script src="assets/i18n.js"></script>
+</head>
+<body>
+
+<div id="app-root">
+  <!-- Header -->
+  <header class="app-header">
+    <img src="assets/logo.png" alt="Ohasis by OH Hotels Logo" class="logo-img">
+    <div class="header-right">
+      <span class="location-tag" id="header-location">Ohasis by OH Hotels</span>
+      <button class="reset-link" id="btn-cancel-startover" style="display:none;" data-i18n="cancel">Cancel</button>
+    </div>
+  </header>
+  <div class="ticker-strip"></div>
+
+  <!-- Progress Bar (Steps 1 to 6) -->
+  <div class="progress-bar-container" id="progress-container">
+    <div class="progress-steps">
+      <div class="progress-track"></div>
+      <div class="progress-fill" id="progress-fill"></div>
+      <div class="step-dot active" id="dot-1">1</div>
+      <div class="step-dot" id="dot-2">2</div>
+      <div class="step-dot" id="dot-3">3</div>
+      <div class="step-dot" id="dot-4">4</div>
+      <div class="step-dot" id="dot-5">5</div>
+      <div class="step-dot" id="dot-6">6</div>
+    </div>
+  </div>
+
+  <!-- Inactivity Banner -->
+  <div id="inactivity-toast" data-i18n="inactivity">Session reset due to inactivity</div>
+
+  <!-- Main Viewport -->
+  <main class="main-viewport">
+
+    <!-- Screen 0: Welcome -->
+    <section class="screen active" id="screen-0">
+      <div class="card" style="text-align: center; padding-top: 40px; padding-bottom: 40px;">
+        <h1 class="title-large" id="welcome-title-text" data-i18n="welcomeTitle">Welcome to Ohasis by OH Hotels</h1>
+        <p class="subtitle" data-i18n="welcomeSub">Please complete self check-in</p>
+        
+        <div style="margin: 20px 0 10px 0; font-weight: 700; text-transform: uppercase; font-size: 15px; letter-spacing: 0.5px;" data-i18n="chooseLanguage">Choose Language</div>
+        <div class="lang-grid">
+          <button class="lang-btn selected" data-lang="en">English</button>
+          <button class="lang-btn" data-lang="th">ภาษาไทย</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="ru">Русский</button>
+          <button class="lang-btn" data-lang="fr">Français</button>
+          <button class="lang-btn" data-lang="es">Español</button>
+          <button class="lang-btn" data-lang="ja">日本語</button>
+          <button class="lang-btn" data-lang="hi">हिन्दी</button>
+          <button class="lang-btn" data-lang="ar">العربية</button>
+          <button class="lang-btn" data-lang="ko">한국어</button>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btn-start-checkin" style="height: 68px; font-size: 22px;" data-i18n="start">Start Check-in</button>
+      </div>
+    </section>
+
+    <!-- Screen 1: Guest Details Form -->
+    <section class="screen" id="screen-1">
+      <div class="card">
+        <h2 class="title-large" data-i18n="stepDetails">Guest Details</h2>
+        
+        <div id="form-error-summary" class="error-text" style="font-size: 17px; margin-bottom: 16px;" data-i18n="errFix">Please fix highlighted fields</div>
+
+        <div class="form-grid-2col">
+          <div class="form-group" id="group-fullName">
+            <label data-i18n="fullName">Full Name</label>
+            <input type="text" class="form-control" id="inp-fullName" autocomplete="off" placeholder="John Doe">
+            <div class="error-text" id="err-fullName" data-i18n="errRequired">Required field</div>
+          </div>
+
+          <div class="form-group" id="group-dob">
+            <label data-i18n="dob">Date of Birth</label>
+            <input type="date" class="form-control" id="inp-dob">
+            <div class="error-text" id="err-dob" data-i18n="errDob">Invalid Date of Birth</div>
+          </div>
+        </div>
+
+        <div class="form-group" id="group-idType">
+          <label data-i18n="idType">ID type</label>
+          <div class="seg-group">
+            <div class="seg-btn selected" id="idtype-passport" data-idtype="passport" data-i18n="idTypePassport">Passport</div>
+            <div class="seg-btn" id="idtype-thai" data-idtype="thai_id" data-i18n="idTypeThai">Thai ID card</div>
+          </div>
+        </div>
+
+        <div class="form-grid-2col">
+          <div class="form-group" id="group-nationality">
+            <label data-i18n="nationality">Nationality</label>
+            <select class="form-control" id="inp-nationality">
+              <option value="" disabled selected>-- Select Nationality --</option>
+            </select>
+            <div class="error-text" id="err-nationality" data-i18n="errRequired">Required field</div>
+          </div>
+
+          <div class="form-group" id="group-passportNo">
+            <label id="lbl-passportNo" data-i18n="passportNo">Passport Number</label>
+            <input type="text" class="form-control" id="inp-passportNo" autocomplete="off" placeholder="A12345678" style="text-transform: uppercase;">
+            <div class="error-text" id="err-passportNo" data-i18n="errRequired">Required field</div>
+          </div>
+        </div>
+
+        <div class="form-grid-2col">
+          <div class="form-group" id="group-phone">
+            <label data-i18n="phone">Phone Number</label>
+            <div class="phone-group">
+              <select class="form-control" id="inp-phoneCode"></select>
+              <input type="tel" class="form-control" id="inp-phone" autocomplete="off" placeholder="812345678">
+            </div>
+            <div class="error-text" id="err-phone" data-i18n="errPhone">Invalid Phone Number</div>
+          </div>
+
+          <div class="form-group" id="group-email">
+            <label data-i18n="email">Email Address</label>
+            <input type="email" class="form-control" id="inp-email" autocomplete="off" placeholder="name@example.com">
+            <div class="error-text" id="err-email" data-i18n="errEmail">Invalid Email Address</div>
+          </div>
+        </div>
+
+        <div class="form-grid-2col">
+          <div class="form-group" id="group-checkinDate">
+            <label data-i18n="checkinDate">Check-in Date</label>
+            <input type="date" class="form-control" id="inp-checkinDate">
+          </div>
+
+          <div class="form-group" id="group-checkoutDate">
+            <label data-i18n="checkoutDate">Check-out Date</label>
+            <input type="date" class="form-control" id="inp-checkoutDate">
+            <div class="error-text" id="err-checkoutDate" data-i18n="errCheckout">Must be after check-in</div>
+          </div>
+        </div>
+
+        <div class="form-grid-2col">
+          <div class="form-group">
+            <label data-i18n="nights">Nights</label>
+            <div class="stepper-control">
+              <button type="button" class="stepper-btn" id="btn-nights-minus">-</button>
+              <span class="stepper-value" id="val-nights">1</span>
+              <button type="button" class="stepper-btn" id="btn-nights-plus">+</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="bookingRef">Booking Reference (Optional)</label>
+            <input type="text" class="form-control" id="inp-bookingRef" autocomplete="off" placeholder="AG123456">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-step1-back" data-i18n="back">Back</button>
+        <button class="btn btn-primary" id="btn-step1-next" data-i18n="next">Next</button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Passport Photo -->
+    <section class="screen" id="screen-2">
+      <div class="card">
+        <h2 class="title-large" id="title-passport" data-i18n="stepPassport">Passport Photo</h2>
+        <p class="subtitle" id="instr-passport" data-i18n="passportInstr">Please align passport information page inside frame</p>
+
+        <div class="camera-box" id="passport-cam-box">
+          <video id="passport-video" autoplay playsinline muted webkit-playsinline></video>
+          <img id="passport-preview-img" style="display:none;" alt="Passport Capture">
+          <div class="camera-overlay-msg" id="passport-cam-msg" style="display:none;" data-i18n="cameraStarting">Starting camera...</div>
+        </div>
+
+        <input type="file" id="passport-file-input" accept="image/*" capture="user" style="display:none;">
+        <div class="error-text" id="err-passportPhoto" style="text-align: center; margin-bottom: 12px;" data-i18n="photoRequired">Photo required</div>
+
+        <div id="passport-controls-live">
+          <button class="btn btn-primary btn-block" id="btn-passport-snap" data-i18n="takePhoto">Take Photo</button>
+          <button class="btn btn-secondary btn-block" id="btn-passport-fallback" style="display:none; margin-top: 12px;" data-i18n="chooseFile">Upload / Capture File</button>
+        </div>
+        <div id="passport-controls-captured" style="display:none;" class="btn-row">
+          <button class="btn btn-secondary" id="btn-passport-retake" data-i18n="retake">Retake</button>
+          <button class="btn btn-primary" id="btn-passport-use" data-i18n="usePhoto">Use Photo</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-step2-back" data-i18n="back">Back</button>
+        <button class="btn btn-primary" id="btn-step2-next" data-i18n="next">Next</button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Entry Stamp Photo -->
+    <section class="screen" id="screen-3">
+      <div class="card">
+        <h2 class="title-large" data-i18n="stepStamp">Entry Stamp</h2>
+        <p class="subtitle" data-i18n="stampInstr">Photo of your Thailand entry stamp in your passport</p>
+
+        <div class="camera-box" id="stamp-cam-box">
+          <video id="stamp-video" autoplay playsinline muted webkit-playsinline></video>
+          <img id="stamp-preview-img" style="display:none;" alt="Entry Stamp Capture">
+          <div class="camera-overlay-msg" id="stamp-cam-msg" style="display:none;" data-i18n="cameraStarting">Starting camera...</div>
+        </div>
+
+        <input type="file" id="stamp-file-input" accept="image/*" capture="user" style="display:none;">
+        <div class="error-text" id="err-stampPhoto" style="text-align: center; margin-bottom: 12px;" data-i18n="stampRequired">Photo required</div>
+
+        <div id="stamp-controls-live">
+          <button class="btn btn-primary btn-block" id="btn-stamp-snap" data-i18n="takePhoto">Take Photo</button>
+          <button class="btn btn-secondary btn-block" id="btn-stamp-fallback" style="display:none; margin-top: 12px;" data-i18n="chooseFile">Upload / Capture File</button>
+        </div>
+        <div id="stamp-controls-captured" style="display:none;" class="btn-row">
+          <button class="btn btn-secondary" id="btn-stamp-retake" data-i18n="retake">Retake</button>
+          <button class="btn btn-primary" id="btn-stamp-use" data-i18n="usePhoto">Use Photo</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-step3-back" data-i18n="back">Back</button>
+        <button class="btn btn-primary" id="btn-step3-next" data-i18n="next">Next</button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Selfie Photo -->
+    <section class="screen" id="screen-4">
+      <div class="card">
+        <h2 class="title-large" data-i18n="stepSelfie">Guest Selfie</h2>
+        <p class="subtitle" data-i18n="selfieInstr">Please look directly at camera</p>
+
+        <div class="camera-box" id="selfie-cam-box">
+          <video id="selfie-video" class="mirrored" autoplay playsinline muted webkit-playsinline></video>
+          <img id="selfie-preview-img" style="display:none;" alt="Selfie Capture">
+          <div class="camera-overlay-msg" id="selfie-cam-msg" style="display:none;" data-i18n="cameraStarting">Starting camera...</div>
+        </div>
+
+        <input type="file" id="selfie-file-input" accept="image/*" capture="user" style="display:none;">
+        <div class="error-text" id="err-selfiePhoto" style="text-align: center; margin-bottom: 12px;" data-i18n="selfieRequired">Photo required</div>
+
+        <div id="selfie-controls-live">
+          <button class="btn btn-primary btn-block" id="btn-selfie-snap" data-i18n="takeSelfie">Take Selfie</button>
+          <button class="btn btn-secondary btn-block" id="btn-selfie-fallback" style="display:none; margin-top: 12px;" data-i18n="chooseFile">Upload / Capture File</button>
+        </div>
+        <div id="selfie-controls-captured" style="display:none;" class="btn-row">
+          <button class="btn btn-secondary" id="btn-selfie-retake" data-i18n="retake">Retake</button>
+          <button class="btn btn-primary" id="btn-selfie-use" data-i18n="usePhoto">Use Photo</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-step4-back" data-i18n="back">Back</button>
+        <button class="btn btn-primary" id="btn-step4-next" data-i18n="next">Next</button>
+      </div>
+    </section>
+
+    <!-- Screen 5: House Rules -->
+    <section class="screen" id="screen-5">
+      <div class="card">
+        <h2 class="title-large" data-i18n="rulesTitle">House Rules</h2>
+        <p class="subtitle" data-i18n="rulesInstr">Please scroll down and accept house rules</p>
+
+        <div class="rules-pane" id="rules-pane"></div>
+        <div class="scroll-hint" id="scroll-hint-msg" data-i18n="scrollHint">Scroll to bottom to enable accept box</div>
+
+        <label class="checkbox-tile disabled" id="tile-agree-checkbox">
+          <input type="checkbox" id="chk-agree" disabled>
+          <span class="checkbox-label" data-i18n="agree">I have read and agree to house rules</span>
+        </label>
+        <div class="error-text" id="err-agree" style="margin-top: 8px;" data-i18n="agreeRequired">Agreement required</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-step5-back" data-i18n="back">Back</button>
+        <button class="btn btn-primary" id="btn-step5-next" data-i18n="next" disabled>Next</button>
+      </div>
+    </section>
+
+    <!-- Screen 6: Signature -->
+    <section class="screen" id="screen-6">
+      <div class="card">
+        <h2 class="title-large" data-i18n="stepSign">Signature</h2>
+        <p class="subtitle" data-i18n="signInstr">Please sign inside box below</p>
+
+        <div class="signature-container" id="signature-container">
+          <canvas class="signature-canvas" id="signature-canvas"></canvas>
+          <div class="signature-line"></div>
+        </div>
+
+        <div style="display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; -webkit-box-align: center; -webkit-align-items: center; align-items: center;">
+          <button class="btn btn-secondary" id="btn-clear-signature" style="min-height: 48px; padding: 0 20px; font-size: 16px;" data-i18n="clear">Clear</button>
+          <div class="error-text" id="err-signature" style="margin: 0;" data-i18n="signRequired">Signature required</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-step6-back" data-i18n="back">Back</button>
+        <button class="btn btn-primary" id="btn-step6-submit" data-i18n="submit">Submit Check-in</button>
+      </div>
+    </section>
+
+    <!-- Screen 7: Submitting / Error -->
+    <section class="screen" id="screen-7">
+      <div class="card status-card">
+        <div id="submitting-spinner-box">
+          <div class="spinner"></div>
+          <h2 class="title-large" data-i18n="submitting">Submitting your details...</h2>
+        </div>
+
+        <div id="submitting-error-box" style="display:none;">
+          <h2 class="title-large" style="color: var(--coral);" data-i18n="submitFailed">Submission Failed</h2>
+          <p class="subtitle" id="error-msg-detail" style="margin-top: 12px;">Network error occurred. Please try again.</p>
+          <div class="btn-row" style="margin-top: 30px;">
+            <button class="btn btn-secondary" id="btn-submit-error-back" data-i18n="back">Back</button>
+            <button class="btn btn-primary" id="btn-submit-retry" data-i18n="retry">Retry</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 8: Thank You -->
+    <section class="screen" id="screen-8">
+      <div class="card status-card">
+        <div class="success-badge">✓</div>
+        <h2 class="title-large" data-i18n="thanksTitle">Check-in Complete!</h2>
+        <p class="subtitle" data-i18n="thanksSub">Enjoy your stay at Ohasis by OH Hotels!</p>
+
+        <div class="countdown-box">
+          <span data-i18n="thanksReset">Screen resets in</span> <span id="reset-seconds">20</span>s
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 9: Stay Connected (final screen after successful check-in) -->
+    <section class="screen" id="screen-9">
+      <div class="card status-card connect-card">
+        <div class="success-badge connect-badge">✓</div>
+        <h2 class="title-large connect-title-main" data-i18n="thanksTitle">Check-in Complete!</h2>
+        <p class="subtitle connect-sub-main" data-i18n="thanksSub">Enjoy your stay at Ohasis by OH Hotels!</p>
+
+        <div class="connect-actions">
+          <button type="button" class="btn btn-primary connect-done-btn" id="connect-done-btn" data-i18n="connectDone">Done</button>
+        </div>
+
+        <div class="countdown-box connect-countdown">
+          <span data-i18n="thanksReset">Screen resets in</span> <span id="connect-reset-seconds">60</span>s
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="app-footer">
+    <span id="footer-website">https://www.oh-hotels.com/ohasis.html</span> &bull; v1.0
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+// -------------------------------------------------------------
+// COUNTRIES ISO & DIAL CODES DATA
+// -------------------------------------------------------------
+var COUNTRIES = [
+  ["Afghanistan", "+93", "AF"], ["Albania", "+355", "AL"], ["Algeria", "+213", "DZ"],
+  ["Andorra", "+376", "AD"], ["Angola", "+244", "AO"], ["Argentina", "+54", "AR"],
+  ["Armenia", "+374", "AM"], ["Australia", "+61", "AU"], ["Austria", "+43", "AT"],
+  ["Azerbaijan", "+994", "AZ"], ["Bahamas", "+1", "BS"], ["Bahrain", "+973", "BH"],
+  ["Bangladesh", "+880", "BD"], ["Barbados", "+1", "BB"], ["Belarus", "+375", "BY"],
+  ["Belgium", "+32", "BE"], ["Belize", "+501", "BZ"], ["Benin", "+229", "BJ"],
+  ["Bhutan", "+975", "BT"], ["Bolivia", "+591", "BO"], ["Bosnia and Herzegovina", "+387", "BA"],
+  ["Botswana", "+267", "BW"], ["Brazil", "+55", "BR"], ["Brunei", "+673", "BN"],
+  ["Bulgaria", "+359", "BG"], ["Burkina Faso", "+226", "BF"], ["Cambodia", "+855", "KH"],
+  ["Cameroon", "+237", "CM"], ["Canada", "+1", "CA"], ["Chile", "+56", "CL"],
+  ["China", "+86", "CN"], ["Colombia", "+57", "CO"], ["Costa Rica", "+506", "CR"],
+  ["Croatia", "+385", "HR"], ["Cuba", "+53", "CU"], ["Cyprus", "+357", "CY"],
+  ["Czech Republic", "+420", "CZ"], ["Denmark", "+45", "DK"], ["Ecuador", "+593", "EC"],
+  ["Egypt", "+20", "EG"], ["El Salvador", "+503", "SV"], ["Estonia", "+372", "EE"],
+  ["Ethiopia", "+251", "ET"], ["Fiji", "+679", "FJ"], ["Finland", "+358", "FI"],
+  ["France", "+33", "FR"], ["Georgia", "+995", "GE"], ["Germany", "+49", "DE"],
+  ["Ghana", "+233", "GH"], ["Greece", "+30", "GR"], ["Guatemala", "+502", "GT"],
+  ["Honduras", "+504", "HN"], ["Hong Kong", "+852", "HK"], ["Hungary", "+36", "HU"],
+  ["Iceland", "+354", "IS"], ["India", "+91", "IN"], ["Indonesia", "+62", "ID"],
+  ["Iran", "+98", "IR"], ["Iraq", "+964", "IQ"], ["Ireland", "+353", "IE"],
+  ["Israel", "+972", "IL"], ["Italy", "+39", "IT"], ["Jamaica", "+1", "JM"],
+  ["Japan", "+81", "JP"], ["Jordan", "+962", "JO"], ["Kazakhstan", "+7", "KZ"],
+  ["Kenya", "+254", "KE"], ["Kuwait", "+965", "KW"], ["Laos", "+856", "LA"],
+  ["Latvia", "+371", "LV"], ["Lebanon", "+961", "LB"], ["Lithuania", "+370", "LT"],
+  ["Luxembourg", "+352", "LU"], ["Macau", "+853", "MO"], ["Malaysia", "+60", "MY"],
+  ["Maldives", "+960", "MV"], ["Malta", "+356", "MT"], ["Mexico", "+52", "MX"],
+  ["Moldova", "+373", "MD"], ["Monaco", "+377", "MC"], ["Mongolia", "+976", "MN"],
+  ["Montenegro", "+382", "ME"], ["Morocco", "+212", "MA"], ["Myanmar", "+95", "MM"],
+  ["Nepal", "+977", "NP"], ["Netherlands", "+31", "NL"], ["New Zealand", "+64", "NZ"],
+  ["Nicaragua", "+505", "NI"], ["Nigeria", "+234", "NG"], ["Norway", "+47", "NO"],
+  ["Oman", "+968", "OM"], ["Pakistan", "+92", "PK"], ["Panama", "+507", "PA"],
+  ["Paraguay", "+595", "PY"], ["Peru", "+51", "PE"], ["Philippines", "+63", "PH"],
+  ["Poland", "+48", "PL"], ["Portugal", "+351", "PT"], ["Qatar", "+974", "QA"],
+  ["Romania", "+40", "RO"], ["Russia", "+7", "RU"], ["Saudi Arabia", "+966", "SA"],
+  ["Senegal", "+221", "SN"], ["Serbia", "+381", "RS"], ["Singapore", "+65", "SG"],
+  ["Slovakia", "+421", "SK"], ["Slovenia", "+386", "SI"], ["South Africa", "+27", "ZA"],
+  ["South Korea", "+82", "KR"], ["Spain", "+34", "ES"], ["Sri Lanka", "+94", "LK"],
+  ["Sweden", "+46", "SE"], ["Switzerland", "+41", "CH"], ["Taiwan", "+886", "TW"],
+  ["Tanzania", "+255", "TZ"], ["Thailand", "+66", "TH"], ["Tunisia", "+216", "TN"],
+  ["Turkey", "+90", "TR"], ["Uganda", "+256", "UG"], ["Ukraine", "+380", "UA"],
+  ["United Arab Emirates", "+971", "AE"], ["United Kingdom", "+44", "GB"],
+  ["United States", "+1", "US"], ["Uruguay", "+598", "UY"], ["Uzbekistan", "+998", "UZ"],
+  ["Venezuela", "+58", "VE"], ["Vietnam", "+84", "VN"]
+];
+
+// Sort countries alphabetically
+COUNTRIES.sort(function(a, b) {
+  return a[0].localeCompare(b[0]);
+});
+
+// -------------------------------------------------------------
+// APP STATE & STATE MANAGEMENT
+// -------------------------------------------------------------
+var state = {
+  currentLang: CONFIG.DEFAULT_LANG,
+  currentScreen: 0,
+  submissionId: null,
+  phoneCodeTouched: false,
+  nights: 1,
+  idType: "passport",
+  passportBase64: "",
+  stampBase64: "",
+  selfieBase64: "",
+  signatureBase64: "",
+  rulesAgreed: false,
+  passportCamera: null,
+  stampCamera: null,
+  selfieCamera: null,
+  signatureHasInk: false,
+  idleTimer: null,
+  thanksCountdownTimer: null,
+  connectCountdownTimer: null
+};
+
+// Helper: Translation function with fallback
+function t(key) {
+  var langData = (window.I18N && window.I18N[state.currentLang]) || (window.I18N && window.I18N.en) || {};
+  if (langData[key] !== undefined) return langData[key];
+  var fallbackData = (window.I18N && window.I18N.en) || {};
+  return fallbackData[key] !== undefined ? fallbackData[key] : key;
+}
+
+// Translate all elements with data-i18n attribute
+function translateUI() {
+  var els = document.querySelectorAll('[data-i18n]');
+  for (var i = 0; i < els.length; i++) {
+    var key = els[i].getAttribute('data-i18n');
+    els[i].textContent = t(key);
+  }
+}
+
+// Set current language
+function setLanguage(lang) {
+  if (!window.I18N || !window.I18N[lang]) lang = 'en';
+  state.currentLang = lang;
+  
+  // Highlight active language button
+  var btns = document.querySelectorAll('.lang-btn');
+  for (var i = 0; i < btns.length; i++) {
+    if (btns[i].getAttribute('data-lang') === lang) {
+      btns[i].classList.add('selected');
+    } else {
+      btns[i].classList.remove('selected');
+    }
+  }
+
+  translateUI();
+  renderRulesContent();
+
+  // Arabic is right-to-left; every other language stays left-to-right
+  if (lang === 'ar') {
+    document.documentElement.setAttribute('lang', 'ar');
+    document.documentElement.setAttribute('dir', 'rtl');
+  } else {
+    document.documentElement.setAttribute('lang', 'en');
+    document.documentElement.setAttribute('dir', 'ltr');
+  }
+}
+
+// Render dynamic rules content
+function renderRulesContent() {
+  var pane = document.getElementById('rules-pane');
+  if (!pane) return;
+  pane.innerHTML = '';
+
+  var langRules = (window.RULES && window.RULES[state.currentLang]) || (window.RULES && window.RULES.en) || [];
+  
+  for (var i = 0; i < langRules.length; i++) {
+    var item = document.createElement('div');
+    item.className = 'rule-item';
+    
+    var num = document.createElement('span');
+    num.className = 'rule-num';
+    num.textContent = (i + 1) + '.';
+    
+    var text = document.createElement('span');
+    text.textContent = langRules[i];
+    
+    item.appendChild(num);
+    item.appendChild(text);
+    pane.appendChild(item);
+  }
+}
+
+// -------------------------------------------------------------
+// NAVIGATION & SCREEN MANAGEMENT
+// -------------------------------------------------------------
+// ID type helpers: "passport" (default) or "thai_id"
+function isThaiNationality(v) {
+  return /^\s*thai(land)?\s*$/i.test(String(v || '')) || String(v || '').indexOf('\u0E44\u0E17\u0E22') !== -1;
+}
+
+function isThaiGuest() {
+  var nat = document.getElementById('inp-nationality');
+  return state.idType === 'thai_id' || isThaiNationality(nat ? nat.value : '');
+}
+
+// Entry stamp step is skipped for Thai guests (Thai ID card or Thai nationality)
+function needsStamp() {
+  return !isThaiGuest();
+}
+
+function visibleSteps() {
+  return needsStamp() ? [1, 2, 3, 4, 5, 6] : [1, 2, 4, 5, 6];
+}
+
+// Thai national ID: 13 digits, mod-11 check digit
+function isValidThaiId(v) {
+  var s = String(v || '').replace(/[^0-9]/g, '');
+  if (s.length !== 13) return false;
+  var sum = 0;
+  for (var i = 0; i < 12; i++) sum += parseInt(s.charAt(i), 10) * (13 - i);
+  return ((11 - (sum % 11)) % 10) === parseInt(s.charAt(12), 10);
+}
+
+function applyIdType() {
+  var isThai = state.idType === 'thai_id';
+  var tiles = document.querySelectorAll('.seg-btn');
+  for (var i = 0; i < tiles.length; i++) {
+    if (tiles[i].getAttribute('data-idtype') === state.idType) tiles[i].classList.add('selected');
+    else tiles[i].classList.remove('selected');
+  }
+  var inp = document.getElementById('inp-passportNo');
+  document.getElementById('lbl-passportNo').setAttribute('data-i18n', isThai ? 'thaiIdNo' : 'passportNo');
+  document.getElementById('err-passportNo').setAttribute('data-i18n', isThai ? 'errThaiId' : 'errRequired');
+  document.getElementById('title-passport').setAttribute('data-i18n', isThai ? 'stepThaiId' : 'stepPassport');
+  document.getElementById('instr-passport').setAttribute('data-i18n', isThai ? 'thaiIdInstr' : 'passportInstr');
+  document.getElementById('err-passportPhoto').setAttribute('data-i18n', isThai ? 'photoRequiredThai' : 'photoRequired');
+  inp.setAttribute('placeholder', isThai ? '1-2345-67890-12-3' : 'A12345678');
+  if (isThai) {
+    inp.setAttribute('inputmode', 'numeric');
+    inp.setAttribute('pattern', '[0-9]*');
+    inp.setAttribute('maxlength', '21');
+    inp.style.textTransform = 'none';
+  } else {
+    inp.removeAttribute('inputmode');
+    inp.removeAttribute('pattern');
+    inp.removeAttribute('maxlength');
+    inp.style.textTransform = 'uppercase';
+  }
+  translateUI();
+  if (state.currentScreen === 1) updateProgressBar(1);
+}
+
+function setIdType(type) {
+  if (type !== 'thai_id') type = 'passport';
+  var changed = state.idType !== type;
+  state.idType = type;
+  if (changed) {
+    var inp = document.getElementById('inp-passportNo');
+    inp.value = '';
+    inp.classList.remove('error');
+    document.getElementById('err-passportNo').style.display = 'none';
+    if (type === 'thai_id') {
+      var nat = document.getElementById('inp-nationality');
+      if (!nat.value) {
+        nat.value = 'Thailand';
+        if (nat.value === 'Thailand') nat.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  }
+  applyIdType();
+}
+
+function showScreen(screenIndex) {
+  state.currentScreen = screenIndex;
+  
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) {
+    screens[i].classList.remove('active');
+  }
+  
+  var target = document.getElementById('screen-' + screenIndex);
+  if (target) target.classList.add('active');
+
+  // Cancel / Start over link in header
+  var cancelBtn = document.getElementById('btn-cancel-startover');
+  if (cancelBtn) {
+    cancelBtn.style.display = (screenIndex > 0 && screenIndex < 7) ? 'block' : 'none';
+  }
+
+  // Progress Bar
+  var progContainer = document.getElementById('progress-container');
+  if (progContainer) {
+    if (screenIndex >= 1 && screenIndex <= 6) {
+      progContainer.style.display = 'block';
+      updateProgressBar(screenIndex);
+    } else {
+      progContainer.style.display = 'none';
+    }
+  }
+
+  // Camera Lifecycles
+  if (screenIndex === 2) {
+    initPassportCamera();
+  } else {
+    stopPassportCamera();
+  }
+
+  if (screenIndex === 3) {
+    initStampCamera();
+  } else {
+    stopStampCamera();
+  }
+
+  if (screenIndex === 4) {
+    initSelfieCamera();
+  } else {
+    stopSelfieCamera();
+  }
+
+  // Rules setup
+  if (screenIndex === 5) {
+    checkRulesScroll();
+  }
+
+  // Signature canvas setup
+  if (screenIndex === 6) {
+    setTimeout(initSignatureCanvas, 100);
+  }
+
+  // Submitting
+  if (screenIndex === 7) {
+    submitCheckinData();
+  }
+
+  // Thanks Screen Countdown
+  if (screenIndex === 8) {
+    startThanksCountdown();
+  }
+
+  // Stay Connected final screen countdown
+  if (screenIndex === 9) {
+    startConnectCountdown();
+  }
+
+  // Scroll to top of main viewport
+  var viewport = document.querySelector('.main-viewport');
+  if (viewport) viewport.scrollTop = 0;
+}
+
+function updateProgressBar(step) {
+  var steps = visibleSteps();
+  var pos = steps.indexOf(step);
+  if (pos < 0) pos = 0;
+  var fill = document.getElementById('progress-fill');
+  if (fill) {
+    fill.style.width = (pos / (steps.length - 1) * 100) + '%';
+  }
+  for (var i = 1; i <= 6; i++) {
+    var dot = document.getElementById('dot-' + i);
+    if (!dot) continue;
+    var dotPos = steps.indexOf(i);
+    if (dotPos < 0) {
+      dot.style.display = 'none';
+      continue;
+    }
+    dot.style.display = '';
+    if (i < step) {
+      dot.className = 'step-dot completed';
+      dot.textContent = '✓';
+    } else if (i === step) {
+      dot.className = 'step-dot active';
+      dot.textContent = dotPos + 1;
+    } else {
+      dot.className = 'step-dot';
+      dot.textContent = dotPos + 1;
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// EXIF ORIENTATION & IMAGE COMPRESSION MODULE
+// -------------------------------------------------------------
+function getExifOrientation(arrayBuffer) {
+  try {
+    var view = new DataView(arrayBuffer);
+    if (view.getUint16(0, false) !== 0xFFD8) return 1;
+    var length = view.byteLength, offset = 2;
+    while (offset < length) {
+      if (view.getUint16(offset + 2, false) <= 8) return 1;
+      var marker = view.getUint16(offset, false);
+      offset += 2;
+      if (marker === 0xFFE1) {
+        if (view.getUint32(offset += 2, false) !== 0x45786966) return 1;
+        var little = view.getUint16(offset += 6, false) === 0x4949;
+        offset += view.getUint32(offset + 4, little);
+        var tags = view.getUint16(offset, little);
+        offset += 2;
+        for (var i = 0; i < tags; i++) {
+          if (view.getUint16(offset + (i * 12), little) === 0x0112) {
+            return view.getUint16(offset + (i * 12) + 8, little);
+          }
+        }
+      } else if ((marker & 0xFF00) !== 0xFF00) {
+        break;
+      } else {
+        offset += view.getUint16(offset, false);
+      }
+    }
+  } catch (e) {
+    return 1;
+  }
+  return 1;
+}
+
+function compressImageSource(sourceElement, maxSide, targetKB, orientation) {
+  return new Promise(function(resolve, reject) {
+    try {
+      var origW = sourceElement.videoWidth || sourceElement.naturalWidth || sourceElement.width;
+      var origH = sourceElement.videoHeight || sourceElement.naturalHeight || sourceElement.height;
+      if (!origW || !origH) {
+        reject(new Error("Invalid image dimensions"));
+        return;
+      }
+
+      var canvas = document.createElement('canvas');
+      var scale = Math.min(1, maxSide / Math.max(origW, origH));
+      var targetW = Math.round(origW * scale);
+      var targetH = Math.round(origH * scale);
+
+      // Swap width & height for 90 or 270 degree rotation
+      if (orientation >= 5 && orientation <= 8) {
+        canvas.width = targetH;
+        canvas.height = targetW;
+      } else {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      var ctx = canvas.getContext('2d');
+      if (orientation && orientation > 1) {
+        switch (orientation) {
+          case 2: ctx.transform(-1, 0, 0, 1, targetW, 0); break;
+          case 3: ctx.transform(-1, 0, 0, -1, targetW, targetH); break;
+          case 4: ctx.transform(1, 0, 0, -1, 0, targetH); break;
+          case 5: ctx.transform(0, 1, 1, 0, 0, 0); break;
+          case 6: ctx.transform(0, 1, -1, 0, targetH, 0); break;
+          case 7: ctx.transform(0, -1, -1, 0, targetH, targetW); break;
+          case 8: ctx.transform(0, -1, 1, 0, 0, targetW); break;
+        }
+      }
+
+      ctx.drawImage(sourceElement, 0, 0, targetW, targetH);
+
+      var quality = 0.85;
+      var dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+      while (dataUrl.length * 0.75 > targetKB * 1024 && quality > 0.40) {
+        quality -= 0.1;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+
+      // If still too large, downscale canvas slightly
+      if (dataUrl.length * 0.75 > targetKB * 1024 && canvas.width > 300) {
+        var tempImg = new Image();
+        tempImg.onload = function() {
+          compressImageSource(tempImg, maxSide * 0.85, targetKB, 1).then(resolve).catch(reject);
+        };
+        tempImg.src = dataUrl;
+        return;
+      }
+
+      resolve(dataUrl);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+// -------------------------------------------------------------
+// REUSABLE CAMERA MODULE
+// -------------------------------------------------------------
+function createCameraModule(opts) {
+  var videoEl = opts.videoEl;
+  var msgEl = opts.msgEl;
+  var fallbackBtn = opts.fallbackBtn;
+  var snapBtn = fallbackBtn ? fallbackBtn.parentNode.querySelector('.btn-primary') : null;
+  function showFallback() {
+    if (snapBtn) snapBtn.style.display = 'none';
+    if (fallbackBtn) {
+      fallbackBtn.style.display = 'block';
+      fallbackBtn.style.marginTop = '0';
+      fallbackBtn.className = fallbackBtn.className.replace('btn-secondary', 'btn-primary');
+    }
+  }
+  var stream = null;
+  var active = false;
+
+  function start() {
+    active = true;
+    if (msgEl) {
+      msgEl.style.display = 'block';
+      msgEl.textContent = t('cameraStarting');
+    }
+    if (fallbackBtn) fallbackBtn.style.display = 'none';
+    if (snapBtn) snapBtn.style.display = 'block';
+
+    // iOS home-screen (standalone) mode before iOS 13.4 has no live camera: go straight to native camera button
+    if (window.navigator.standalone === true) {
+      if (msgEl) msgEl.style.display = 'none';
+      videoEl.style.display = 'none';
+      showFallback();
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      handleCameraFailure();
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    }).then(function(s) {
+      if (!active) { var tr = s.getTracks(); for (var q = 0; q < tr.length; q++) tr[q].stop(); return; }
+      stream = s;
+      videoEl.srcObject = s;
+      videoEl.style.display = 'block';
+      if (msgEl) msgEl.style.display = 'none';
+      try {
+        var playPromise = videoEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function() {});
+        }
+      } catch(e) {}
+    }).catch(function(err) {
+      handleCameraFailure();
+    });
+  }
+
+  function handleCameraFailure() {
+    if (msgEl) {
+      msgEl.style.display = 'block';
+      msgEl.textContent = t('cameraFailed');
+    }
+    videoEl.style.display = 'none';
+    showFallback();
+  }
+
+  function stop() {
+    active = false;
+    if (stream) {
+      var tracks = stream.getTracks();
+      for (var i = 0; i < tracks.length; i++) {
+        tracks[i].stop();
+      }
+      stream = null;
+    }
+    if (videoEl) {
+      videoEl.srcObject = null;
+    }
+  }
+
+  function snap(maxSide, targetKB) {
+    if (!videoEl || !videoEl.videoWidth) {
+      return Promise.reject(new Error("Video not active"));
+    }
+    return compressImageSource(videoEl, maxSide, targetKB, 1);
+  }
+
+  return {
+    start: start,
+    stop: stop,
+    snap: snap
+  };
+}
+
+// Passport Camera Specific Setup
+function initPassportCamera() {
+  stopPassportCamera();
+  
+  var liveBox = document.getElementById('passport-controls-live');
+  var capturedBox = document.getElementById('passport-controls-captured');
+  var previewImg = document.getElementById('passport-preview-img');
+  var videoEl = document.getElementById('passport-video');
+
+  liveBox.style.display = 'block';
+  capturedBox.style.display = 'none';
+  previewImg.style.display = 'none';
+  videoEl.style.display = 'block';
+
+  if (!state.passportBase64) {
+    state.passportCamera = createCameraModule({
+      videoEl: videoEl,
+      msgEl: document.getElementById('passport-cam-msg'),
+      fallbackBtn: document.getElementById('btn-passport-fallback')
+    });
+    state.passportCamera.start();
+  } else {
+    previewImg.src = state.passportBase64;
+    previewImg.style.display = 'block';
+    videoEl.style.display = 'none';
+    liveBox.style.display = 'none';
+    capturedBox.style.display = 'flex';
+  }
+}
+
+function stopPassportCamera() {
+  if (state.passportCamera) {
+    state.passportCamera.stop();
+    state.passportCamera = null;
+  }
+}
+
+// Stamp Camera Specific Setup
+function initStampCamera() {
+  stopStampCamera();
+  
+  var liveBox = document.getElementById('stamp-controls-live');
+  var capturedBox = document.getElementById('stamp-controls-captured');
+  var previewImg = document.getElementById('stamp-preview-img');
+  var videoEl = document.getElementById('stamp-video');
+
+  liveBox.style.display = 'block';
+  capturedBox.style.display = 'none';
+  previewImg.style.display = 'none';
+  videoEl.style.display = 'block';
+
+  if (!state.stampBase64) {
+    state.stampCamera = createCameraModule({
+      videoEl: videoEl,
+      msgEl: document.getElementById('stamp-cam-msg'),
+      fallbackBtn: document.getElementById('btn-stamp-fallback')
+    });
+    state.stampCamera.start();
+  } else {
+    previewImg.src = state.stampBase64;
+    previewImg.style.display = 'block';
+    videoEl.style.display = 'none';
+    liveBox.style.display = 'none';
+    capturedBox.style.display = 'flex';
+  }
+}
+
+function stopStampCamera() {
+  if (state.stampCamera) {
+    state.stampCamera.stop();
+    state.stampCamera = null;
+  }
+}
+
+// Selfie Camera Specific Setup
+function initSelfieCamera() {
+  stopSelfieCamera();
+
+  var liveBox = document.getElementById('selfie-controls-live');
+  var capturedBox = document.getElementById('selfie-controls-captured');
+  var previewImg = document.getElementById('selfie-preview-img');
+  var videoEl = document.getElementById('selfie-video');
+
+  liveBox.style.display = 'block';
+  capturedBox.style.display = 'none';
+  previewImg.style.display = 'none';
+  videoEl.style.display = 'block';
+
+  if (!state.selfieBase64) {
+    state.selfieCamera = createCameraModule({
+      videoEl: videoEl,
+      msgEl: document.getElementById('selfie-cam-msg'),
+      fallbackBtn: document.getElementById('btn-selfie-fallback')
+    });
+    state.selfieCamera.start();
+  } else {
+    previewImg.src = state.selfieBase64;
+    previewImg.style.display = 'block';
+    videoEl.style.display = 'none';
+    liveBox.style.display = 'none';
+    capturedBox.style.display = 'flex';
+  }
+}
+
+function stopSelfieCamera() {
+  if (state.selfieCamera) {
+    state.selfieCamera.stop();
+    state.selfieCamera = null;
+  }
+}
+
+// File Input Fallback Reader (with EXIF Support)
+function handleFileInput(fileInput, maxSide, targetKB, callback) {
+  if (!fileInput.files || !fileInput.files[0]) return;
+  var file = fileInput.files[0];
+  var reader = new FileReader();
+
+  reader.onload = function(e) {
+    var buffer = e.target.result;
+    var orientation = getExifOrientation(buffer);
+    
+    var blob = new Blob([buffer], { type: file.type });
+    var urlReader = new FileReader();
+    urlReader.onload = function(evt) {
+      var img = new Image();
+      img.onload = function() {
+        compressImageSource(img, maxSide, targetKB, orientation).then(callback);
+      };
+      img.src = evt.target.result;
+    };
+    urlReader.readAsDataURL(blob);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// -------------------------------------------------------------
+// RULES SCROLL & CONTRACT
+// -------------------------------------------------------------
+function checkRulesScroll() {
+  var pane = document.getElementById('rules-pane');
+  var chk = document.getElementById('chk-agree');
+  var tile = document.getElementById('tile-agree-checkbox');
+  var hint = document.getElementById('scroll-hint-msg');
+  var nextBtn = document.getElementById('btn-step5-next');
+
+  if (!pane || !chk) return;
+
+  // Auto-enable if text content fits without scrollable space
+  if (pane.scrollHeight <= pane.clientHeight + 8) {
+    enableRulesCheckbox();
+    return;
+  }
+
+  pane.onscroll = function() {
+    if (pane.scrollHeight - pane.scrollTop - pane.clientHeight <= 10) {
+      enableRulesCheckbox();
+    }
+  };
+}
+
+function enableRulesCheckbox() {
+  var chk = document.getElementById('chk-agree');
+  var tile = document.getElementById('tile-agree-checkbox');
+  var hint = document.getElementById('scroll-hint-msg');
+  if (chk) chk.disabled = false;
+  if (tile) tile.classList.remove('disabled');
+  if (hint) hint.style.display = 'none';
+}
+
+// -------------------------------------------------------------
+// SIGNATURE CANVAS
+// -------------------------------------------------------------
+var sigCanvas = null;
+var sigCtx = null;
+var isDrawing = false;
+var lastPt = { x: 0, y: 0 };
+
+function initSignatureCanvas() {
+  sigCanvas = document.getElementById('signature-canvas');
+  if (!sigCanvas) return;
+  
+  var rect = sigCanvas.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+
+  sigCanvas.width = rect.width * dpr;
+  sigCanvas.height = rect.height * dpr;
+
+  sigCtx = sigCanvas.getContext('2d');
+  sigCtx.scale(dpr, dpr);
+  sigCtx.lineWidth = 3;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.strokeStyle = '#111111';
+
+  // Fill white bg
+  sigCtx.fillStyle = '#ffffff';
+  sigCtx.fillRect(0, 0, rect.width, rect.height);
+
+  if (state.signatureBase64) {
+    var img = new Image();
+    img.onload = function() {
+      sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
+    };
+    img.src = state.signatureBase64;
+  } else {
+    state.signatureHasInk = false;
+  }
+
+  // Pointer Event Listeners
+  sigCanvas.onmousedown = startDrawing;
+  sigCanvas.onmousemove = drawMove;
+  sigCanvas.onmouseup = stopDrawing;
+  sigCanvas.onmouseleave = stopDrawing;
+
+  sigCanvas.addEventListener('touchstart', touchStart, { passive: false });
+  sigCanvas.addEventListener('touchmove', touchMove, { passive: false });
+  sigCanvas.addEventListener('touchend', stopDrawing, { passive: false });
+}
+
+function getCanvasPos(e) {
+  var rect = sigCanvas.getBoundingClientRect();
+  var clientX = e.clientX;
+  var clientY = e.clientY;
+  if (e.touches && e.touches.length > 0) {
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+  }
+  return {
+    x: clientX - rect.left,
+    y: clientY - rect.top
+  };
+}
+
+function startDrawing(e) {
+  isDrawing = true;
+  lastPt = getCanvasPos(e);
+}
+
+function touchStart(e) {
+  e.preventDefault();
+  startDrawing(e);
+}
+
+function drawMove(e) {
+  if (!isDrawing || !sigCtx) return;
+  var currentPt = getCanvasPos(e);
+  
+  sigCtx.beginPath();
+  sigCtx.moveTo(lastPt.x, lastPt.y);
+  sigCtx.quadraticCurveTo(lastPt.x, lastPt.y, (lastPt.x + currentPt.x) / 2, (lastPt.y + currentPt.y) / 2);
+  sigCtx.lineTo(currentPt.x, currentPt.y);
+  sigCtx.stroke();
+
+  lastPt = currentPt;
+  state.signatureHasInk = true;
+  document.getElementById('err-signature').style.display = 'none';
+}
+
+function touchMove(e) {
+  e.preventDefault();
+  drawMove(e);
+}
+
+function stopDrawing(e) {
+  isDrawing = false;
+  if (state.signatureHasInk && sigCanvas) {
+    state.signatureBase64 = sigCanvas.toDataURL('image/png');
+  }
+}
+
+function clearSignature() {
+  if (!sigCanvas || !sigCtx) return;
+  var rect = sigCanvas.getBoundingClientRect();
+  sigCtx.fillStyle = '#ffffff';
+  sigCtx.fillRect(0, 0, rect.width, rect.height);
+  state.signatureHasInk = false;
+  state.signatureBase64 = "";
+}
+
+// -------------------------------------------------------------
+// FORM VALIDATION & DATES
+// -------------------------------------------------------------
+function populateCountryDropdowns() {
+  var natSelect = document.getElementById('inp-nationality');
+  var codeSelect = document.getElementById('inp-phoneCode');
+
+  if (!natSelect || !codeSelect) return;
+
+  natSelect.innerHTML = '<option value="" disabled selected>-- Select Nationality --</option>';
+  codeSelect.innerHTML = '';
+
+  for (var i = 0; i < COUNTRIES.length; i++) {
+    var country = COUNTRIES[i];
+    
+    // Nationality option
+    var optNat = document.createElement('option');
+    optNat.value = country[0];
+    optNat.textContent = country[0];
+    natSelect.appendChild(optNat);
+
+    // Phone Code option
+    var optCode = document.createElement('option');
+    optCode.value = country[1];
+    optCode.textContent = country[0] + ' (' + country[1] + ')';
+    if (country[2] === 'TH') optCode.selected = true; // Default Thailand +66
+    codeSelect.appendChild(optCode);
+  }
+}
+
+function formatDateISO(d) {
+  var year = d.getFullYear();
+  var month = ('0' + (d.getMonth() + 1)).slice(-2);
+  var day = ('0' + d.getDate()).slice(-2);
+  return year + '-' + month + '-' + day;
+}
+
+function initFormDates() {
+  var today = new Date();
+  var yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  var tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+
+  var checkinInp = document.getElementById('inp-checkinDate');
+  var checkoutInp = document.getElementById('inp-checkoutDate');
+  var dobInp = document.getElementById('inp-dob');
+
+  if (checkinInp) {
+    checkinInp.min = formatDateISO(yesterday);
+    checkinInp.value = formatDateISO(today);
+  }
+  if (checkoutInp) {
+    checkoutInp.value = formatDateISO(tomorrow);
+  }
+  if (dobInp) {
+    dobInp.max = formatDateISO(today);
+  }
+  updateNightsDisplay();
+}
+
+function updateCheckoutFromNights() {
+  var checkinInp = document.getElementById('inp-checkinDate');
+  var checkoutInp = document.getElementById('inp-checkoutDate');
+  if (!checkinInp || !checkinInp.value) return;
+
+  var cinParts = checkinInp.value.split('-');
+  var cinDate = new Date(cinParts[0], cinParts[1] - 1, cinParts[2]);
+  cinDate.setDate(cinDate.getDate() + state.nights);
+
+  if (checkoutInp) {
+    checkoutInp.value = formatDateISO(cinDate);
+  }
+}
+
+function updateNightsFromDates() {
+  var checkinInp = document.getElementById('inp-checkinDate');
+  var checkoutInp = document.getElementById('inp-checkoutDate');
+  if (!checkinInp || !checkoutInp || !checkinInp.value || !checkoutInp.value) return;
+
+  var cinParts = checkinInp.value.split('-');
+  var coutParts = checkoutInp.value.split('-');
+  
+  var cin = new Date(cinParts[0], cinParts[1] - 1, cinParts[2]);
+  var cout = new Date(coutParts[0], coutParts[1] - 1, coutParts[2]);
+
+  var diffMs = cout - cin;
+  var diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+  
+  if (diffDays >= 1 && diffDays <= 90) {
+    state.nights = diffDays;
+    updateNightsDisplay();
+  }
+}
+
+function updateNightsDisplay() {
+  var valEl = document.getElementById('val-nights');
+  if (valEl) valEl.textContent = state.nights;
+}
+
+function validateStep1() {
+  var valid = true;
+  var firstErrEl = null;
+
+  function markError(id, isError) {
+    var group = document.getElementById('group-' + id);
+    var err = document.getElementById('err-' + id);
+    var inp = document.getElementById('inp-' + id);
+    if (!group) return;
+
+    if (isError) {
+      if (inp) inp.classList.add('error');
+      if (err) err.style.display = 'block';
+      valid = false;
+      if (!firstErrEl) firstErrEl = inp || group;
+    } else {
+      if (inp) inp.classList.remove('error');
+      if (err) err.style.display = 'none';
+    }
+  }
+
+  // Full Name
+  var nameVal = document.getElementById('inp-fullName').value.trim();
+  markError('fullName', nameVal.length < 2);
+
+  // DOB
+  var dobVal = document.getElementById('inp-dob').value;
+  markError('dob', !dobVal);
+
+  // Nationality
+  var natVal = document.getElementById('inp-nationality').value;
+  markError('nationality', !natVal);
+
+  // Passport
+  var passVal = document.getElementById('inp-passportNo').value.trim();
+  if (state.idType === 'thai_id') {
+    markError('passportNo', !isValidThaiId(passVal));
+  } else {
+    markError('passportNo', passVal.length < 3);
+  }
+
+  // Phone
+  var phoneVal = document.getElementById('inp-phone').value.trim();
+  markError('phone', phoneVal.length < 4);
+
+  // Email
+  var emailVal = document.getElementById('inp-email').value.trim();
+  var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  markError('email', !emailRegex.test(emailVal));
+
+  // Check-out date must be after check-in
+  var cinVal = document.getElementById('inp-checkinDate').value;
+  var coutVal = document.getElementById('inp-checkoutDate').value;
+  markError('checkoutDate', !coutVal || coutVal <= cinVal);
+
+  var summaryErr = document.getElementById('form-error-summary');
+  if (!valid) {
+    if (summaryErr) summaryErr.style.display = 'block';
+    if (firstErrEl && firstErrEl.scrollIntoView) {
+      firstErrEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  } else {
+    if (summaryErr) summaryErr.style.display = 'none';
+  }
+
+  return valid;
+}
+
+// -------------------------------------------------------------
+// SUBMISSION & APPS SCRIPT POST
+// -------------------------------------------------------------
+function submitCheckinData() {
+  var spinnerBox = document.getElementById('submitting-spinner-box');
+  var errorBox = document.getElementById('submitting-error-box');
+
+  spinnerBox.style.display = 'block';
+  errorBox.style.display = 'none';
+
+  if (CONFIG.ENDPOINT_URL === "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE" || !CONFIG.ENDPOINT_URL) {
+    showSubmissionError("Kiosk configuration error: Google Apps Script Web App URL is not set.");
+    return;
+  }
+
+  if (!state.submissionId) {
+    state.submissionId = 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  }
+
+  var tzOffset = new Date().getTimezoneOffset();
+  var langRules = (window.RULES && window.RULES[state.currentLang]) || [];
+  var enRules = (window.RULES && window.RULES.en) || [];
+
+  var payload = {
+    token: CONFIG.TOKEN,
+    submissionId: state.submissionId,
+    location: CONFIG.LOCATION,
+    inbox: CONFIG.INBOX,
+    submittedAt: new Date().toISOString(),
+    tzOffsetMinutes: tzOffset,
+    lang: state.currentLang,
+    guest: {
+      fullName: document.getElementById('inp-fullName').value.trim(),
+      dob: document.getElementById('inp-dob').value,
+      nationality: document.getElementById('inp-nationality').value,
+      idType: state.idType,
+      passportNumber: state.idType === 'thai_id' ? document.getElementById('inp-passportNo').value.replace(/[^0-9]/g, '') : document.getElementById('inp-passportNo').value.trim().toUpperCase(),
+      phoneCountryCode: document.getElementById('inp-phoneCode').value,
+      phone: document.getElementById('inp-phone').value.trim(),
+      email: document.getElementById('inp-email').value.trim(),
+      checkIn: document.getElementById('inp-checkinDate').value,
+      checkOut: document.getElementById('inp-checkoutDate').value,
+      nights: state.nights,
+      bookingRef: document.getElementById('inp-bookingRef').value.trim(),
+    },
+    rules: {
+      lang: state.currentLang,
+      textLang: langRules,
+      textEn: enRules
+    },
+    files: {
+      passportJpegBase64: state.passportBase64 ? state.passportBase64.split(',')[1] : "",
+      stampJpegBase64: (needsStamp() && state.stampBase64) ? state.stampBase64.split(',')[1] : "",
+      signaturePngBase64: state.signatureBase64 ? state.signatureBase64.split(',')[1] : "",
+      selfieJpegBase64: state.selfieBase64 ? state.selfieBase64.split(',')[1] : ""
+    }
+  };
+
+  // 60-second AbortController timeout fallback
+  var timeoutId = setTimeout(function() {
+    showSubmissionError("Request timed out. Please retry.");
+  }, 60000);
+
+  fetch(CONFIG.ENDPOINT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow'
+  }).then(function(res) {
+    clearTimeout(timeoutId);
+    return res.json();
+  }).then(function(data) {
+    if (data && data.ok) {
+      showScreen(9);
+    } else {
+      var msg = (data && data.error) ? data.error : "Submission rejected by server.";
+      showSubmissionError(msg);
+    }
+  }).catch(function(err) {
+    clearTimeout(timeoutId);
+    showSubmissionError("Network error. Could not send data.");
+  });
+}
+
+function showSubmissionError(message) {
+  var spinnerBox = document.getElementById('submitting-spinner-box');
+  var errorBox = document.getElementById('submitting-error-box');
+  var msgDetail = document.getElementById('error-msg-detail');
+
+  spinnerBox.style.display = 'none';
+  errorBox.style.display = 'block';
+  if (msgDetail) msgDetail.textContent = message;
+}
+
+// -------------------------------------------------------------
+// STAY CONNECTED FINAL SCREEN (screen 9)
+// -------------------------------------------------------------
+function startConnectCountdown() {
+  if (state.connectCountdownTimer) {
+    clearInterval(state.connectCountdownTimer);
+    state.connectCountdownTimer = null;
+  }
+  var secondsLeft = 60;
+  var secondsEl = document.getElementById('connect-reset-seconds');
+  if (secondsEl) {
+    secondsEl.textContent = String(secondsLeft);
+  }
+  state.connectCountdownTimer = setInterval(function() {
+    secondsLeft -= 1;
+    if (secondsEl) {
+      secondsEl.textContent = String(secondsLeft);
+    }
+    if (secondsLeft <= 0) {
+      clearInterval(state.connectCountdownTimer);
+      state.connectCountdownTimer = null;
+      if (typeof fullResetToWelcome === 'function') {
+        fullResetToWelcome();
+      }
+    }
+  }, 1000);
+}
+
+function initConnectScreen() {
+  var doneBtn = document.getElementById('connect-done-btn');
+  if (doneBtn) {
+    doneBtn.addEventListener('click', function() {
+      if (state.connectCountdownTimer) {
+        clearInterval(state.connectCountdownTimer);
+        state.connectCountdownTimer = null;
+      }
+      if (typeof fullResetToWelcome === 'function') {
+        fullResetToWelcome();
+      }
+    });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initConnectScreen);
+} else {
+  initConnectScreen();
+}
+
+// -------------------------------------------------------------
+// THANK YOU COUNTDOWN & FULL RESET
+// -------------------------------------------------------------
+function startThanksCountdown() {
+  var secondsLeft = Math.round(CONFIG.THANKS_RESET_MS / 1000);
+  var secondsEl = document.getElementById('reset-seconds');
+  if (secondsEl) secondsEl.textContent = secondsLeft;
+
+  if (state.thanksCountdownTimer) clearInterval(state.thanksCountdownTimer);
+
+  state.thanksCountdownTimer = setInterval(function() {
+    secondsLeft--;
+    if (secondsEl) secondsEl.textContent = secondsLeft;
+    if (secondsLeft <= 0) {
+      clearInterval(state.thanksCountdownTimer);
+      state.thanksCountdownTimer = null;
+      fullResetToWelcome();
+    }
+  }, 1000);
+}
+
+function fullResetToWelcome() {
+  stopPassportCamera();
+  stopStampCamera();
+  stopSelfieCamera();
+  var photoErrs = ['err-passportPhoto', 'err-stampPhoto', 'err-selfiePhoto'];
+  for (var pe = 0; pe < photoErrs.length; pe++) {
+    var peEl = document.getElementById(photoErrs[pe]);
+    if (peEl) peEl.style.display = 'none';
+  }
+
+  if (state.thanksCountdownTimer) {
+    clearInterval(state.thanksCountdownTimer);
+    state.thanksCountdownTimer = null;
+  }
+
+  if (state.connectCountdownTimer) {
+    clearInterval(state.connectCountdownTimer);
+    state.connectCountdownTimer = null;
+  }
+
+  // Clear Form Fields
+  var inputs = document.querySelectorAll('input, select');
+  for (var i = 0; i < inputs.length; i++) {
+    if (inputs[i].type === 'checkbox') {
+      inputs[i].checked = false;
+    } else if (inputs[i].tagName === 'SELECT') {
+      inputs[i].selectedIndex = 0;
+      if (inputs[i].id === 'inp-phoneCode') { for (var oi = 0; oi < inputs[i].options.length; oi++) { if (inputs[i].options[oi].value === '+66') { inputs[i].selectedIndex = oi; break; } } }
+    } else if (inputs[i].type !== 'radio' && inputs[i].type !== 'file') {
+      inputs[i].value = '';
+    }
+    inputs[i].classList.remove('error');
+  }
+
+
+  // Reset State Data
+  state.submissionId = null;
+  state.phoneCodeTouched = false;
+  state.nights = 1;
+  state.idType = "passport";
+  applyIdType();
+  state.passportBase64 = "";
+  state.stampBase64 = "";
+  state.selfieBase64 = "";
+  state.signatureBase64 = "";
+  state.rulesAgreed = false;
+  state.signatureHasInk = false;
+
+  // Reset Signature & Dates
+  clearSignature();
+  initFormDates();
+  populateCountryDropdowns();
+
+  // Reset Checkbox Tile & Rules Pane
+  var agreeTile = document.getElementById('tile-agree-checkbox');
+  var agreeChk = document.getElementById('chk-agree');
+  var scrollHint = document.getElementById('scroll-hint-msg');
+  if (agreeTile) agreeTile.classList.add('disabled');
+  if (agreeChk) agreeChk.disabled = true;
+  if (scrollHint) scrollHint.style.display = 'block';
+
+  setLanguage(CONFIG.DEFAULT_LANG);
+  showScreen(0);
+}
+
+// -------------------------------------------------------------
+// INACTIVITY TIMER MODULE
+// -------------------------------------------------------------
+function resetIdleTimer() {
+  if (state.idleTimer) clearTimeout(state.idleTimer);
+  
+  // Do not reset while on welcome (0) or during submission loading (6)
+  if (state.currentScreen === 0 || state.currentScreen === 7) return;
+
+  state.idleTimer = setTimeout(function() {
+    showInactivityToast();
+    fullResetToWelcome();
+  }, CONFIG.IDLE_MS);
+}
+
+function showInactivityToast() {
+  var toast = document.getElementById('inactivity-toast');
+  if (!toast) return;
+  toast.style.display = 'block';
+  setTimeout(function() {
+    toast.style.display = 'none';
+  }, 4000);
+}
+
+// Setup Activity Listeners
+var activityEvents = ['touchstart', 'touchmove', 'mousedown', 'keydown', 'input', 'scroll'];
+for (var a = 0; a < activityEvents.length; a++) {
+  document.addEventListener(activityEvents[a], resetIdleTimer, true);
+}
+
+// -------------------------------------------------------------
+// INITIALIZATION & EVENT LISTENERS
+// -------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', function() {
+  
+  // Set Config Location & Header Text
+  var headerLoc = document.getElementById('header-location');
+  if (headerLoc) headerLoc.textContent = CONFIG.LOCATION;
+  
+  var footerWeb = document.getElementById('footer-website');
+  if (footerWeb) footerWeb.textContent = CONFIG.WEBSITE;
+
+  populateCountryDropdowns();
+  initFormDates();
+  setLanguage(CONFIG.DEFAULT_LANG);
+
+  // iOS Safari Pinch / Context Menu Prevention
+  document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function(e) { e.preventDefault(); });
+  document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+  // Language buttons
+  var langBtns = document.querySelectorAll('.lang-btn');
+  for (var i = 0; i < langBtns.length; i++) {
+    langBtns[i].addEventListener('click', function(e) {
+      var l = e.currentTarget.getAttribute('data-lang');
+      setLanguage(l);
+    });
+  }
+
+  // Header Start over / Cancel Link
+  document.getElementById('btn-cancel-startover').addEventListener('click', function() {
+    fullResetToWelcome();
+  });
+
+  // Screen 0: Welcome Start Check-in
+  document.getElementById('btn-start-checkin').addEventListener('click', function() {
+    showScreen(1);
+  });
+
+  // Screen 1: Details Navigation & Controls
+  document.getElementById('btn-step1-back').addEventListener('click', function() {
+    showScreen(0);
+  });
+
+  document.getElementById('btn-step1-next').addEventListener('click', function() {
+    if (validateStep1()) {
+      showScreen(2);
+    }
+  });
+
+
+  // Stepper buttons
+  document.getElementById('btn-nights-minus').addEventListener('click', function() {
+    if (state.nights > 1) {
+      state.nights--;
+      updateNightsDisplay();
+      updateCheckoutFromNights();
+    }
+  });
+  document.getElementById('btn-nights-plus').addEventListener('click', function() {
+    if (state.nights < 90) {
+      state.nights++;
+      updateNightsDisplay();
+      updateCheckoutFromNights();
+    }
+  });
+
+  // Date changes
+  document.getElementById('inp-checkinDate').addEventListener('change', updateCheckoutFromNights);
+  document.getElementById('inp-checkoutDate').addEventListener('change', updateNightsFromDates);
+
+  // Auto-uppercase passport input
+  document.getElementById('inp-passportNo').addEventListener('input', function(e) {
+    if (state.idType === 'thai_id') {
+      // spaces and dashes are allowed while typing/pasting but stripped
+      e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 13);
+    } else {
+      e.target.value = e.target.value.toUpperCase();
+    }
+  });
+
+  // ID type segmented buttons
+  var idTypeBtns = document.querySelectorAll('.seg-btn');
+  for (var ib = 0; ib < idTypeBtns.length; ib++) {
+    idTypeBtns[ib].addEventListener('click', function(e) {
+      setIdType(e.currentTarget.getAttribute('data-idtype'));
+    });
+  }
+
+  // Nationality to Dial Code matching
+  document.getElementById('inp-phoneCode').addEventListener('change', function() {
+    state.phoneCodeTouched = true;
+  });
+
+  document.getElementById('inp-nationality').addEventListener('change', function(e) {
+    if (state.currentScreen === 1) updateProgressBar(1);
+    if (state.phoneCodeTouched) return;
+    var selectedCountry = e.target.value;
+    for (var c = 0; c < COUNTRIES.length; c++) {
+      if (COUNTRIES[c][0] === selectedCountry) {
+        document.getElementById('inp-phoneCode').value = COUNTRIES[c][1];
+        break;
+      }
+    }
+  });
+
+  // Screen 2: Passport Photo Actions
+  document.getElementById('btn-step2-back').addEventListener('click', function() {
+    showScreen(1);
+  });
+  document.getElementById('btn-step2-next').addEventListener('click', function() {
+    if (!state.passportBase64) {
+      document.getElementById('err-passportPhoto').style.display = 'block';
+      return;
+    }
+    document.getElementById('err-passportPhoto').style.display = 'none';
+    showScreen(needsStamp() ? 3 : 4);
+  });
+
+  document.getElementById('btn-passport-snap').addEventListener('click', function() {
+    if (state.passportCamera) {
+      state.passportCamera.snap(CONFIG.PASSPORT_MAX_SIDE, CONFIG.PASSPORT_TARGET_KB).then(function(base64) {
+        state.passportBase64 = base64;
+        document.getElementById('err-passportPhoto').style.display = 'none';
+        initPassportCamera();
+      });
+    }
+  });
+
+  document.getElementById('btn-passport-retake').addEventListener('click', function() {
+    state.passportBase64 = "";
+    initPassportCamera();
+  });
+
+  document.getElementById('btn-passport-use').addEventListener('click', function() {
+    showScreen(needsStamp() ? 3 : 4);
+  });
+
+  document.getElementById('btn-passport-fallback').addEventListener('click', function() {
+    document.getElementById('passport-file-input').click();
+  });
+
+  document.getElementById('passport-file-input').addEventListener('change', function(e) {
+    handleFileInput(e.target, CONFIG.PASSPORT_MAX_SIDE, CONFIG.PASSPORT_TARGET_KB, function(base64) {
+      state.passportBase64 = base64;
+      document.getElementById('err-passportPhoto').style.display = 'none';
+      initPassportCamera();
+    });
+  });
+
+  // Screen 3: Entry Stamp Photo Actions
+  document.getElementById('btn-step3-back').addEventListener('click', function() {
+    showScreen(2);
+  });
+  document.getElementById('btn-step3-next').addEventListener('click', function() {
+    if (!needsStamp()) {
+      showScreen(4);
+      return;
+    }
+    if (!state.stampBase64) {
+      document.getElementById('err-stampPhoto').style.display = 'block';
+      return;
+    }
+    document.getElementById('err-stampPhoto').style.display = 'none';
+    showScreen(4);
+  });
+
+  document.getElementById('btn-stamp-snap').addEventListener('click', function() {
+    if (state.stampCamera) {
+      state.stampCamera.snap(CONFIG.PASSPORT_MAX_SIDE, CONFIG.PASSPORT_TARGET_KB).then(function(base64) {
+        state.stampBase64 = base64;
+        document.getElementById('err-stampPhoto').style.display = 'none';
+        initStampCamera();
+      });
+    }
+  });
+
+  document.getElementById('btn-stamp-retake').addEventListener('click', function() {
+    state.stampBase64 = "";
+    initStampCamera();
+  });
+
+  document.getElementById('btn-stamp-use').addEventListener('click', function() {
+    showScreen(4);
+  });
+
+  document.getElementById('btn-stamp-fallback').addEventListener('click', function() {
+    document.getElementById('stamp-file-input').click();
+  });
+
+  document.getElementById('stamp-file-input').addEventListener('change', function(e) {
+    handleFileInput(e.target, CONFIG.PASSPORT_MAX_SIDE, CONFIG.PASSPORT_TARGET_KB, function(base64) {
+      state.stampBase64 = base64;
+      document.getElementById('err-stampPhoto').style.display = 'none';
+      initStampCamera();
+    });
+  });
+
+  // Screen 4: Selfie Actions
+  document.getElementById('btn-step4-back').addEventListener('click', function() {
+    showScreen(needsStamp() ? 3 : 2);
+  });
+  document.getElementById('btn-step4-next').addEventListener('click', function() {
+    if (!state.selfieBase64) {
+      document.getElementById('err-selfiePhoto').style.display = 'block';
+      return;
+    }
+    document.getElementById('err-selfiePhoto').style.display = 'none';
+    showScreen(5);
+  });
+
+  document.getElementById('btn-selfie-snap').addEventListener('click', function() {
+    if (state.selfieCamera) {
+      state.selfieCamera.snap(CONFIG.SELFIE_MAX_SIDE, CONFIG.SELFIE_TARGET_KB).then(function(base64) {
+        state.selfieBase64 = base64;
+        document.getElementById('err-selfiePhoto').style.display = 'none';
+        initSelfieCamera();
+      });
+    }
+  });
+
+  document.getElementById('btn-selfie-retake').addEventListener('click', function() {
+    state.selfieBase64 = "";
+    initSelfieCamera();
+  });
+
+  document.getElementById('btn-selfie-use').addEventListener('click', function() {
+    showScreen(5);
+  });
+
+  document.getElementById('btn-selfie-fallback').addEventListener('click', function() {
+    document.getElementById('selfie-file-input').click();
+  });
+
+  document.getElementById('selfie-file-input').addEventListener('change', function(e) {
+    handleFileInput(e.target, CONFIG.SELFIE_MAX_SIDE, CONFIG.SELFIE_TARGET_KB, function(base64) {
+      state.selfieBase64 = base64;
+      document.getElementById('err-selfiePhoto').style.display = 'none';
+      initSelfieCamera();
+    });
+  });
+
+  // Screen 5: Rules Checkbox
+  document.getElementById('btn-step5-back').addEventListener('click', function() {
+    showScreen(5);
+  });
+
+  document.getElementById('chk-agree').addEventListener('change', function(e) {
+    var isChecked = e.target.checked;
+    state.rulesAgreed = isChecked;
+    document.getElementById('btn-step5-next').disabled = !isChecked;
+    if (isChecked) {
+      document.getElementById('err-agree').style.display = 'none';
+    }
+  });
+
+  document.getElementById('btn-step5-next').addEventListener('click', function() {
+    if (!state.rulesAgreed) {
+      document.getElementById('err-agree').style.display = 'block';
+      return;
+    }
+    showScreen(6);
+  });
+
+  // Screen 6: Signature Actions
+  document.getElementById('btn-step6-back').addEventListener('click', function() {
+    showScreen(5);
+  });
+
+  document.getElementById('btn-clear-signature').addEventListener('click', function() {
+    clearSignature();
+  });
+
+  document.getElementById('btn-step6-submit').addEventListener('click', function() {
+    if (!state.signatureHasInk || !state.signatureBase64) {
+      document.getElementById('err-signature').style.display = 'block';
+      return;
+    }
+    document.getElementById('err-signature').style.display = 'none';
+    showScreen(7);
+  });
+
+  // Screen 7: Submission Error Actions
+  document.getElementById('btn-submit-error-back').addEventListener('click', function() {
+    showScreen(6);
+  });
+
+  document.getElementById('btn-submit-retry').addEventListener('click', function() {
+    submitCheckinData();
+  });
+
+});
+</script>
+</body>
+</html>
